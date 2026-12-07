@@ -1,7 +1,7 @@
 ---
 import HeaderLink from './HeaderLink.astro';
 import { sitePath as assetPath } from '../utils/paths';
-import { GITHUB_URL, PROJECT_TITLE, LIVE_APP_URL } from '../consts';
+import { GITHUB_URL, PROJECT_TITLE, FORECASTER_URL } from '../consts';
 import { localizedPath } from '../utils/i18n';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import type { LanguageLink } from '../utils/i18n';
@@ -24,7 +24,7 @@ const links = locale === 'pt'
 </div>
 <details class="mobile-menu"><summary>Menu <span aria-hidden="true">☰</span></summary><nav aria-label={locale === 'pt' ? 'Navegação móvel' : 'Mobile navigation'}>{links.map(([path, title]) => <HeaderLink href={sitePath(path)}>{title}</HeaderLink>)}</nav></details>
 </div>
-<div class="project-banner"><div class="container"><span>{locale === 'pt' ? 'Desafio ativo' : 'Active Challenge'}</span><a href={sitePath('challenges/#challenge-2')}>{locale === 'pt' ? 'Desafio 2 · Escolha do tema' : 'Challenge 2 · Topic selection'}</a><a class="live-link" href={LIVE_APP_URL}><span class="live-dot" aria-hidden="true"></span>{locale === 'pt' ? 'Aplicação online' : 'Live app'} ↗</a></div></div>
+<div class="project-banner"><div class="container"><span>{locale === 'pt' ? 'Desafio ativo' : 'Active Challenge'}</span><a href={sitePath('challenges/#challenge-2')}>{locale === 'pt' ? 'Desafio 2 · Home Energy Forecaster' : 'Challenge 2 · Home Energy Forecaster'}</a><a class="live-link" href={FORECASTER_URL}><span class="live-dot" aria-hidden="true"></span>{locale === 'pt' ? 'Forecaster online' : 'Live Forecaster'} ↗</a></div></div>
 </header>
 <style>
   .brand-logo { display: block; width: 230px; height: auto; margin-block: 1rem; }

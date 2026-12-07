@@ -4,16 +4,14 @@ import HomeLoader from './HomeLoader.astro';
 import HomeMotion from './HomeMotion.astro';
 import WeekOverview from './WeekOverview.astro';
 import PostCard from './PostCard.astro';
-import GridConcept from './GridConcept.astro';
+import ForecastConcept from './ForecastConcept.astro';
 import LiveDemo from './LiveDemo.astro';
-import { LIVE_APP_URL } from '../consts';
+import { FORECASTER_URL } from '../consts';
 import { getBlogPosts } from '../utils/blog';
 import { localizedPath, type Locale } from '../utils/i18n';
-import { projectCopy } from '../data/project';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const pt = locale === 'pt';
-const status = projectCopy[locale];
 const path = (value: string) => localizedPath(locale, value);
 const posts = (await getBlogPosts()).filter(post => post.data.lang === locale).slice(0, 3);
 ---
@@ -23,21 +21,21 @@ const posts = (await getBlogPosts()).filter(post => post.data.lang === locale).s
     <section class="home-hero"><div class="container">
       <div class="hero-grid">
         <div>
-          <p class="eyebrow">{pt ? 'ISEP · Desafio concluído / Desafio 1 · 2026' : 'ISEP · Completed challenge / Challenge 1 · 2026'}</p>
-          <h1>Demand Response Advisor for <span>Smart Grids</span></h1>
-          <p class="lead">{pt ? 'Um sistema de aconselhamento inteligente concebido para apoiar decisões de resposta da procura em redes elétricas inteligentes.' : 'An intelligent advisory system designed to support demand response decisions in smart grids.'}</p>
+          <p class="eyebrow">{pt ? 'ISEP · Desafio ativo / Desafio 2 · 2026' : 'ISEP · Active challenge / Challenge 2 · 2026'}</p>
+          <h1>Home Energy <span>Forecaster</span></h1>
+          <p class="lead">{pt ? 'Previsões para o dia seguinte do consumo, da produção solar e do carregamento do VE de uma habitação, em passos de 15 minutos, para os escalonadores que planeiam as suas cargas flexíveis.' : 'Day-ahead forecasts of a household’s consumption, solar production and EV charging, in 15-minute steps, for the schedulers that plan its flexible loads.'}</p>
           <div class="actions">
-            <a class="button" href={LIVE_APP_URL}>{pt ? 'Abrir a aplicação' : 'Open the live app'} ↗</a>
-            <a class="button secondary" href={path('challenges/#challenge-1')}>{pt ? 'Explorar o Desafio 1' : 'Explore Challenge 1'} →</a>
+            <a class="button" href={FORECASTER_URL}>{pt ? 'Abrir o Forecaster' : 'Open the Forecaster'} ↗</a>
+            <a class="button secondary" href={path('challenges/#challenge-2')}>{pt ? 'Explorar o Desafio 2' : 'Explore Challenge 2'} →</a>
             <a class="button secondary" href={path('blog/')}>{pt ? 'Acompanhar o Progresso' : 'View Our Progress'} →</a>
           </div>
         </div>
-        <GridConcept locale={locale} />
+        <ForecastConcept locale={locale} />
       </div>
       <div class="hero-note">
         <span>{pt ? 'Mestrado em Inteligência Artificial' : "Master's Degree in Artificial Intelligence"}</span>
         <span><strong>Equipa 10</strong> / MEIA · ISEP</span>
-        <span>{status.week}: {pt ? 'sistema online no servidor do DEI' : 'advisor live on a DEI server'}</span>
+        <span>{pt ? 'Desafio 2: Forecaster online num servidor do DEI' : 'Challenge 2: Forecaster live on a DEI server'}</span>
       </div>
     </div></section>
     <LiveDemo locale={locale} />

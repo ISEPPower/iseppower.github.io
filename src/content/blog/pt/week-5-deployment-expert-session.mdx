@@ -13,7 +13,6 @@ contributions: []
 ---
 
 import PostFigure from '../../../components/PostFigure.astro';
-import { LIVE_APP_URL } from '../../../consts';
 
 ## Objetivo desta semana
 
@@ -21,9 +20,7 @@ Tornar o sistema utilizável fora das nossas máquinas, testar as regras com dad
 
 ## O sistema está online
 
-O Demand Response Advisor está instalado num servidor virtual do DEI e está publicamente disponível:
-
-<p><a class="button" href={LIVE_APP_URL}>Abrir o Demand Response Advisor ↗</a></p>
+O Demand Response Advisor foi instalado num servidor virtual do DEI.
 
 <PostFigure src="images/blog/week-5/simulation.webp" width={1600} height={1000} alt="Página de simulação do sistema instalado: gráfico de potência em 48 horas com FV, carga base e o carregador do VE, a máquina de lavar roupa e a máquina de lavar loiça, as janelas de Demand Response e painéis laterais com o passo atual, os totais da execução e um evento de Demand Response com 6,02 de 5,00 kWh entregues." caption="A página Simulation após uma execução completa do caso de referência. O pedido de deslocação moveu 6,02 dos 5,00 kWh pedidos do pico da noite para o FV do meio-dia seguinte." />
 

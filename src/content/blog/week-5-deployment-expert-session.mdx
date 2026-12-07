@@ -13,7 +13,6 @@ contributions: []
 ---
 
 import PostFigure from '../../components/PostFigure.astro';
-import { LIVE_APP_URL } from '../../consts';
 
 ## Goal for this week
 
@@ -21,9 +20,7 @@ Make the advisor usable outside our machines, test the rules on data they were n
 
 ## The advisor is live
 
-The Demand Response Advisor is deployed on a DEI virtual server and is publicly available:
-
-<p><a class="button" href={LIVE_APP_URL}>Open the Demand Response Advisor ↗</a></p>
+The Demand Response Advisor was deployed on a DEI virtual server.
 
 <PostFigure src="images/blog/week-5/simulation.webp" width={1600} height={1000} alt="Simulation page of the deployed advisor: power chart over 48 hours with PV, base load and the EV charger, washing machine and dishwasher, the Demand Response windows, and side panels with the current step, the run totals and a Demand Response event delivered 6.02 of 5.00 kWh." caption="The Simulation page after a full run of the reference case. The shifting request moved 6.02 of the 5.00 kWh requested out of the evening peak into the next day’s midday PV." />
 
