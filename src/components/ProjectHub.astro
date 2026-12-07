@@ -5,7 +5,7 @@ import ProjectStatus from './ProjectStatus.astro';
 import SystemConcept from './SystemConcept.astro';
 import ChallengeTabs from './ChallengeTabs.astro';
 import PostVideo from './PostVideo.astro';
-import { REPOSITORY_URL, LIVE_APP_URL } from '../consts';
+import { REPOSITORY_URL, FORECASTER_URL } from '../consts';
 import { team } from '../data/team';
 const challenge2Team = team.filter(member => member.challenges.includes(2));
 const newMembers = challenge2Team.filter(member => !member.challenges.includes(1));
@@ -22,18 +22,20 @@ const sections = [
   ['team-notes', pt ? 'Contributos e especialistas' : 'Contributions & experts'],
 ];
 ---
-<SiteLayout locale={locale} title={pt ? 'Desafios' : 'Challenges'} description={pt ? 'Os desafios de mestrado da ISEPower. Desafio 1 concluído: Demand Response Advisor for Smart Grids. Desafio 2 em preparação.' : 'ISEPower’s master’s challenges. Challenge 1 completed: Demand Response Advisor for Smart Grids. Challenge 2 is getting started.'}>
+<SiteLayout locale={locale} title={pt ? 'Desafios' : 'Challenges'} description={pt ? 'Os desafios de mestrado da ISEPower. Desafio 1 concluído: Demand Response Advisor for Smart Grids. Desafio 2 em curso: Home Energy Forecaster.' : 'ISEPower’s master’s challenges. Challenge 1 completed: Demand Response Advisor for Smart Grids. Challenge 2 in progress: Home Energy Forecaster.'}>
 <Hero eyebrow="ISEPower / MEIA" title={pt ? 'Os nossos desafios.' : 'Our challenges.'} description={pt ? 'Um espaço para acompanhar cada desafio do mestrado, as suas decisões e os seus resultados.' : 'A shared space to follow each master’s challenge, its decisions and its outcomes.'} />
 <div class="container"><ChallengeTabs locale={locale}>
 <div slot="challenge-2">
-  <div class="challenge-heading"><p class="eyebrow">{pt ? 'Desafio ativo / Desafio 2' : 'Active Challenge / Challenge 2'}</p><h2>{pt ? 'Tema em escolha' : 'Topic to be chosen'}</h2></div>
+  <div class="challenge-heading"><p class="eyebrow">{pt ? 'Desafio ativo / Desafio 2' : 'Active Challenge / Challenge 2'}</p><h2>Home Energy Forecaster</h2></div>
   <div class="section editorial">
     <div></div>
     <div>
       <section id="challenge-2-overview" class="document-section">
-        <span class="badge">{pt ? 'Semana 1 · Escolha do tema' : 'Week 1 · Topic selection'}</span>
-        <h2>{pt ? 'Um novo desafio, uma equipa maior' : 'A new challenge, a larger team'}</h2>
-        <p>{pt ? 'Depois de entregar o Desafio 1, a equipa está a analisar os temas propostos para o Desafio 2. O tema escolhido, a questão do projeto e as fases serão publicados aqui e no blog.' : 'After delivering Challenge 1, the team is reviewing the topics proposed for Challenge 2. The chosen topic, the project question and the stages will be published here and in the blog.'}</p>
+        <span class="badge">{pt ? 'Em curso · Forecaster online' : 'In progress · Forecaster live'}</span>
+        <h2>{pt ? 'Previsões para o dia seguinte' : 'Day-ahead forecasts'}</h2>
+        <p>{pt ? 'O Desafio 2 prevê a energia de uma habitação para o dia seguinte: a carga não deslocável, a produção solar (FV) e o carregamento do VE, em passos de 15 minutos, para os escalonadores que planeiam as suas cargas flexíveis.' : 'Challenge 2 forecasts a household’s energy for the next day: its non-shiftable load, its solar (PV) production and its EV charging, in 15-minute steps, for the schedulers that plan its flexible loads.'}</p>
+        <p>{pt ? 'O Forecaster está instalado num servidor do DEI. Reproduz os dados da casa como se chegassem em tempo real e, a cada meia-noite, emite a previsão do dia seguinte: o consumo e a produção FV com uma banda de incerteza P10–P90, e a probabilidade de uma sessão de carregamento do VE. Permite também comparar modelos e verificar a sua exatidão.' : 'The Forecaster runs on a DEI server. It replays the house’s data as if it arrived live and, at each midnight, issues the next day’s forecast: load and PV with a P10–P90 uncertainty band, and the chance of an EV charging session. It also compares models and checks how accurate they were.'}</p>
+        <p><a class="button" href={FORECASTER_URL}>{pt ? 'Abrir o Forecaster' : 'Open the Forecaster'} ↗</a></p>
         <p>{pt ? `${names(newMembers)} juntam-se à equipa neste desafio. O Vitor Gonçalo Jesus participou no Desafio 1.` : `${names(newMembers)} join the team for this challenge. Vitor Gonçalo Jesus took part in Challenge 1.`}</p>
         <p>{pt ? 'Equipa do Desafio 2' : 'Challenge 2 team'}: {names(challenge2Team)}.</p>
         <a href={url('team/')}>{pt ? 'Conhecer a equipa' : 'Meet the team'} →</a>
@@ -52,7 +54,6 @@ const sections = [
       <h2>{sections[0][1]}</h2>
       <p>{pt ? 'Como pode um sistema recomendar uma alteração do consumo de eletricidade e explicar essa decisão, respeitando as necessidades do utilizador?' : 'How can a system recommend a change in electricity use and explain that decision while respecting the user’s needs?'}</p>
       <p>{pt ? 'Este projeto da Equipa 10, no MEIA do ISEP, tem uma base de conhecimento em dois níveis, incluindo o evento de Demand Response, que funciona em Prolog e em Drools e explica cada decisão. O sistema está online, foi revisto pelo especialista em duas sessões e foi entregue a 25 de outubro com dois relatórios finais.' : 'This Equipa 10 project, within MEIA at ISEP, has a two-level knowledge base, including the Demand Response event, that runs in Prolog and Drools and explains each decision. The advisor is live, was reviewed by the expert in two sessions and was delivered on 25 October with two final reports.'}</p>
-      <p><a class="button" href={LIVE_APP_URL}>{pt ? 'Abrir a aplicação online' : 'Open the live app'} ↗</a></p>
       <SystemConcept locale={locale} />
     </section>
     <section id="stages" class="document-section"><h2>{sections[1][1]}</h2><ProjectStatus locale={locale} /><a href={url('knowledge-engineering/')}>{pt ? 'Consultar as questões de engenharia do conhecimento' : 'Explore the knowledge engineering questions'} →</a></section>
@@ -60,7 +61,6 @@ const sections = [
       <h2>{sections[2][1]}</h2>
       <p>{pt ? 'Materiais disponíveis. O filme final está no topo desta página e no relatório da semana 6.' : 'Available materials. The final film is at the top of this page and in the week 6 report.'}</p>
       <ul class="resource-list">
-        <li><a href={LIVE_APP_URL}>{pt ? 'Aplicação online: Demand Response Advisor' : 'Live app: Demand Response Advisor'} ↗</a><span>{pt ? 'Servidor do DEI · Inglês' : 'DEI server · English'}</span></li>
         <li><a href={url('blog/week-6-challenge-delivered/')}>{pt ? 'Relatório da semana 6' : 'Week 6 report'} →</a><span>{pt ? 'Desafio entregue: resultados, contexto real e filme final · Português' : 'Challenge delivered: results, real-world context and final film · English'}</span></li>
         <li><a href={url('blog/week-5-deployment-expert-session/')}>{pt ? 'Relatório da semana 5' : 'Week 5 report'} →</a><span>{pt ? 'Instalação, intervalos de datas e segunda sessão com o especialista · Português' : 'Deployment, date ranges and second expert session · English'}</span></li>
         <li><a href={url('blog/week-4-rule-engine-prototype/')}>{pt ? 'Relatório da semana 4' : 'Week 4 report'} →</a><span>{pt ? 'Motor de regras, explicações, cenários de teste e vídeos · Português' : 'Rule engine, explanations, test scenarios and videos · English'}</span></li>
