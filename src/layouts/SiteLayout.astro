@@ -1,20 +1,20 @@
 ---
+import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { languageTag, type BlogLocale, type LanguageLink } from '../utils/blog';
 import { pageAlternates } from '../utils/i18n';
-interface Props { title?: string; description?: string; type?: 'website' | 'article'; locale?: BlogLocale; alternates?: LanguageLink[]; }
-const { title = SITE_TITLE, description = SITE_DESCRIPTION, type = 'website', locale = 'en', alternates = pageAlternates(Astro.url.pathname) } = Astro.props;
+interface Props { title?: string; description?: string; type?: 'website' | 'article'; locale?: BlogLocale; alternates?: LanguageLink[]; image?: ImageMetadata; /** Lay the header over a full-screen dark opening. */ overlayHeader?: boolean; }
+const { title = SITE_TITLE, description = SITE_DESCRIPTION, type = 'website', locale = 'en', alternates = pageAlternates(Astro.url.pathname), image, overlayHeader = false } = Astro.props;
 ---
 <!doctype html>
 <html lang={languageTag[locale]}>
-  <head><BaseHead title={title === SITE_TITLE ? title : title + ' | ' + SITE_TITLE} description={description} type={type} locale={locale} alternates={alternates} /></head>
+  <head><BaseHead title={title === SITE_TITLE ? title : title + ' | ' + SITE_TITLE} description={description} type={type} locale={locale} alternates={alternates} image={image} /></head>
   <body>
-    <slot name="loader" />
     <a class="skip-link" href="#main-content">{locale === 'pt' ? 'Saltar para o conteúdo' : 'Skip to content'}</a>
-    <Header locale={locale} alternates={alternates} />
+    <SiteHeader locale={locale} alternates={alternates} overlay={overlayHeader} />
     <main id="main-content"><slot /></main>
     <Footer locale={locale} />
   </body>

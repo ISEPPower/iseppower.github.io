@@ -1,6 +1,7 @@
 // @ts-check
 
 import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
@@ -10,24 +11,19 @@ export default defineConfig({
 	base: '/',
 	trailingSlash: 'always',
 	output: 'static',
-	integrations: [mdx(), sitemap()],
+	integrations: [mdx(), react(), sitemap()],
 	fonts: [
 		{
 			provider: fontProviders.local(),
-			name: 'Atkinson',
-			cssVariable: '--font-atkinson',
-			fallbacks: ['sans-serif'],
+			name: 'Mona Sans',
+			cssVariable: '--font-mona',
+			fallbacks: ['system-ui', 'sans-serif'],
 			options: {
 				variants: [
 					{
-						src: ['./src/assets/fonts/atkinson-regular.woff'],
-						weight: 400,
-						style: 'normal',
-						display: 'swap',
-					},
-					{
-						src: ['./src/assets/fonts/atkinson-bold.woff'],
-						weight: 700,
+						src: ['./src/assets/fonts/mona-sans-variable.woff2'],
+						weight: '200 900',
+						stretch: '75% 125%',
 						style: 'normal',
 						display: 'swap',
 					},

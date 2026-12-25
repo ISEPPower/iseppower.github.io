@@ -1,18 +1,21 @@
 ---
+import { getImage } from 'astro:assets';
+import { posters } from '../data/posters';
 import { sitePath } from '../utils/paths';
-interface Props { src: string; title: string; caption?: string; }
+interface Props { src: string; title: string; caption?: string; /** A smaller file for narrow screens. */ smallSrc?: string; }
 // src is a path relative to public/, e.g. videos/week-4/week-4-full.mp4
-const { src, title, caption } = Astro.props;
+const { src, title, caption, smallSrc } = Astro.props;
+const poster = posters[src] && (await getImage({ src: posters[src], width: 1600, format: 'webp' })).src;
 ---
-<figure class="post-video">
-  <video controls preload="metadata" playsinline aria-label={title}>
+<figure class="video">
+  <video controls preload={poster ? 'none' : 'metadata'} playsinline poster={poster} aria-label={title}>
+    {smallSrc && <source src={sitePath(smallSrc)} type="video/mp4" media="(max-width: 900px)" />}
     <source src={sitePath(src)} type="video/mp4" />
     <a href={sitePath(src)}>{title}</a>
   </video>
-  {caption && <figcaption class="caption">{caption}</figcaption>}
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>
 <style>
-  .post-video { margin: 0 0 2.5rem; }
-  video { display: block; width: 100%; height: auto; border-radius: var(--radius); background: #000; }
-  .caption { margin-top: .6rem; }
+  video { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius); background: #000; }
+  figcaption { margin-top: .75rem; color: var(--muted); font-size: .95rem; }
 </style>

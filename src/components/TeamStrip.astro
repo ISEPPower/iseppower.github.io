@@ -1,0 +1,24 @@
+---
+import { currentChallenge } from '../data/project';
+import { localizedPath, type Locale } from '../utils/i18n';
+import { initials, portrait, teamIn } from '../utils/portraits';
+interface Props { locale: Locale; challenge?: number; }
+const { locale, challenge = currentChallenge } = Astro.props;
+const people = await Promise.all(teamIn(locale).filter(member => member.challenges.includes(challenge)).map(async member => ({ name: member.name, initials: initials(member.name), photo: await portrait(member, 360) })));
+---
+<ul class="strip">
+  {people.map(person => <li><a href={localizedPath(locale, 'team/')}>
+    {person.photo ? <img src={person.photo} alt="" width="360" height="360" loading="lazy" /> : <span class="initials" aria-hidden="true">{person.initials}</span>}
+    <span class="name">{person.name}</span>
+  </a></li>)}
+</ul>
+<style>
+  .strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1.5rem 1.1rem; margin: 0; padding: 0; list-style: none; }
+  a { display: block; color: var(--ink); text-decoration: none; }
+  img, .initials { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius); }
+  .initials { display: grid; place-items: center; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--blue); font-size: 2rem; font-weight: 600; }
+  .name { display: block; margin-top: .7rem; font-size: 1rem; font-weight: 560; line-height: 1.35; }
+  a:hover .name { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  @media (max-width: 960px) { .strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem .8rem; } .name { font-size: .9rem; } }
+</style>

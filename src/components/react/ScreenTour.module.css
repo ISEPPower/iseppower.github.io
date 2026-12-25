@@ -1,0 +1,10 @@
+.list { position: relative; display: flex; gap: 2.25rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tab { flex: none; height: 56px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.tab:hover, .tab[data-active] { color: var(--ink); }
+.tab:focus-visible { outline-offset: -3px; }
+.indicator { position: absolute; bottom: 0; left: 0; width: var(--active-tab-width); height: 3px; background: var(--blue); translate: var(--active-tab-left) 0; transition: translate .25s ease, width .25s ease; }
+.panel { padding-top: 2rem; outline-offset: 6px; }
+.panel[hidden] { display: none; }
+.panel p { max-width: 44rem; min-height: 3.3em; margin-bottom: 2rem; }
+.image { height: auto; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -24px #0a1f4433; }
+@media (max-width: 620px) { .list { gap: 1.6rem; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); } .tab { font-size: 1.05rem; } .panel p { min-height: 0; } }

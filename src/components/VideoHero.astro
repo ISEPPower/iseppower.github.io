@@ -1,0 +1,87 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { sitePath } from '../utils/paths';
+interface Props { title: string; text: string; action: string; /** Id of the section that starts one screen below. */ target: string; video: string; poster: ImageMetadata; pause: string; play: string; }
+const { title, text, action, target, video, poster, pause, play } = Astro.props;
+const still = (await getImage({ src: poster, width: 1280, format: 'webp', quality: 70 })).src;
+---
+<section class="video-hero" data-paused="false">
+  <video class="film" muted loop playsinline preload="none" poster={still} aria-hidden="true" tabindex="-1"><source src={sitePath(video)} type="video/mp4" /></video>
+  <canvas aria-hidden="true"></canvas>
+  <div class="container">
+    <h1>{title}</h1>
+    <p>{text}</p>
+    <a class="button on-dark" href={'#' + target}>{action}</a>
+  </div>
+  <button type="button" class="toggle" data-pause={pause} data-play={play} aria-label={play} hidden>
+    <svg class="pause" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z" /></svg>
+    <svg class="play" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5.5 2.5v15l12-7.5z" /></svg>
+  </button>
+</section>
+<script>
+  const hero = document.querySelector<HTMLElement>('.video-hero')!;
+  const film = hero.querySelector('video')!;
+  const canvas = hero.querySelector('canvas')!;
+  const toggle = hero.querySelector<HTMLButtonElement>('.toggle')!;
+  const context = canvas.getContext('2d')!;
+  const SPACING = 24;
+  let width = 0, height = 0, frame = 0, last = 0, clock = 0;
+  let visible = true;
+  let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // A grid of dots with two slow waves crossing it: a dot grows and brightens on each crest.
+  const draw = () => {
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = '#fff';
+    for (let y = SPACING / 2; y < height; y += SPACING) {
+      for (let x = SPACING / 2; x < width; x += SPACING) {
+        const crest = Math.sin(x * .0062 + y * .0044 - clock * .75) + Math.sin(x * .0031 - y * .0088 + clock * .5);
+        const lift = Math.max(0, crest / 2) ** 2;
+        const size = 1.1 + lift * 2.1;
+        context.globalAlpha = .13 + lift * .5;
+        context.fillRect(x - size / 2, y - size / 2, size, size);
+      }
+    }
+  };
+  const resize = () => {
+    const ratio = Math.min(devicePixelRatio, 2);
+    width = hero.clientWidth; height = hero.clientHeight;
+    canvas.width = width * ratio; canvas.height = height * ratio;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    draw();
+  };
+  const tick = (now: number) => {
+    frame = requestAnimationFrame(tick);
+    if (now - last < 32) return;
+    clock += Math.min(now - last, 100) / 1000;
+    last = now;
+    draw();
+  };
+  const update = () => {
+    const run = playing && visible;
+    cancelAnimationFrame(frame);
+    if (run) { frame = requestAnimationFrame(tick); film.play().catch(() => {}); } else film.pause();
+    hero.dataset.paused = String(!playing);
+    toggle.setAttribute('aria-label', (playing ? toggle.dataset.pause : toggle.dataset.play)!);
+  };
+  toggle.hidden = false;
+  toggle.addEventListener('click', () => { playing = !playing; update(); });
+  new ResizeObserver(resize).observe(hero);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; update(); }).observe(hero);
+</script>
+<style>
+  .video-hero { position: relative; display: grid; align-items: center; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--night); color: #fff; }
+  .film, canvas, .video-hero::before { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .film { object-fit: cover; opacity: .5; }
+  .video-hero::before { content: ''; z-index: 1; background: linear-gradient(90deg, #05080fd9, #05080f8c 45%, #05080f26 80%), linear-gradient(#05080f99, transparent 22%); }
+  canvas { z-index: 1; mask-image: linear-gradient(90deg, #0004, #000 60%); }
+  .container { position: relative; z-index: 2; padding-top: var(--header); }
+  h1 { color: #fff; font-size: clamp(3.4rem, 9.5vw, 8.5rem); line-height: .95; font-stretch: 118%; letter-spacing: -.04em; margin-left: -.05em; }
+  p { max-width: 33rem; margin: 1.75rem 0 2.25rem; color: #e6ebf4; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5; }
+  .toggle { position: absolute; right: var(--gutter); bottom: var(--gutter); z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: #ffffff24; color: #fff; cursor: pointer; }
+  .toggle[hidden] { display: none; }
+  .toggle:hover { background: #ffffff3d; }
+  .video-hero[data-paused='false'] .play, .video-hero[data-paused='true'] .pause { display: none; }
+  .video-hero :focus-visible { outline-color: #fff; }
+</style>

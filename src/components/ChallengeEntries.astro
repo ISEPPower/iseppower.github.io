@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import { challengeLabel, challenges } from '../data/challenges';
+import { localizedPath, type Locale } from '../utils/i18n';
+interface Props { locale: Locale; heading?: 'h2' | 'h3'; }
+const { locale, heading: Heading = 'h3' } = Astro.props;
+---
+<ul class="entries">
+  {challenges.map(({ number, path, name, image, summary }) => <li id={`challenge-${number}`}>
+    <a href={localizedPath(locale, path)}>
+      <Image src={image} width={1200} widths={[480, 800, 1200]} sizes="(max-width: 760px) 100vw, 50vw" alt="" />
+      <Heading>{challengeLabel(number, locale)}: {name}</Heading>
+      <p>{summary[locale]}</p>
+    </a>
+  </li>)}
+</ul>
+<style>
+  .entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3rem 2rem; margin: 0; padding: 0; list-style: none; }
+  a { display: block; color: inherit; text-decoration: none; }
+  img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); transition: filter .2s; }
+  a:hover img { filter: brightness(1.12); }
+  h2, h3 { margin: 1.4rem 0 .6rem; font-size: 1.5rem; line-height: 1.25; }
+  a:hover :is(h2, h3) { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  p { max-width: 34rem; margin: 0; }
+  @media (max-width: 760px) { .entries { grid-template-columns: minmax(0, 1fr); } }
+</style>

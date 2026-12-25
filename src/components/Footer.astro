@@ -1,11 +1,35 @@
 ---
 import { GITHUB_URL } from '../consts';
+import { challenges } from '../data/challenges';
+import { localizedPath, type Locale } from '../utils/i18n';
 import { sitePath } from '../utils/paths';
-import type { BlogLocale } from '../utils/blog';
-interface Props { locale?: BlogLocale; }
-const { locale = 'en' } = Astro.props;
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const pt = locale === 'pt';
+const url = (path = '') => localizedPath(locale, path);
 ---
-<footer class="site-footer"><div class="container footer-inner">
-  <div><img class="footer-logo" src={sitePath('brand/isepower-wordmark-reversed.svg')} alt="ISEPower" width="958" height="144" loading="lazy" /><p>{locale === 'pt' ? 'Desafios e diário de desenvolvimento' : 'Challenges & development journal'}</p><p>Equipa 10 · MEIA · ISEP</p></div>
-  <div class="footer-links"><a href={GITHUB_URL}>GitHub ↗</a><a href={sitePath(locale === 'pt' ? 'pt/rss.xml' : 'rss.xml')}>{locale === 'pt' ? 'Feed RSS' : 'RSS feed'}</a><span>© 2026 Equipa 10</span></div>
-</div></footer>
+<footer class="site-footer">
+  <div class="container">
+    <div>
+      <img src={sitePath('brand/isepower-wordmark-reversed.svg')} alt="ISEPower" width="958" height="144" loading="lazy" />
+      <p>Equipa 10, MEIA, ISEP, 2026</p>
+    </div>
+    <nav aria-label={pt ? 'Rodapé' : 'Footer'}>
+      <a href={url('blog/')}>Blog</a>
+      {challenges.map(({ path, name }) => <a href={url(path)}>{name}</a>)}
+      <a href={url('team/')}>{pt ? 'Equipa' : 'Team'}</a>
+      <a href={GITHUB_URL}>GitHub</a>
+      <a href={url('rss.xml')}>RSS</a>
+    </nav>
+  </div>
+</footer>
+<style>
+  .site-footer { padding-block: 3.5rem; background: var(--navy); color: #c5d0e2; }
+  .container { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem 4rem; }
+  img { width: 172px; height: auto; margin-bottom: 1.1rem; }
+  p { margin: 0; font-size: .95rem; }
+  nav { display: flex; flex-wrap: wrap; gap: .4rem 1.75rem; }
+  a { padding-block: .3rem; color: inherit; font-size: .95rem; text-decoration: none; }
+  a:hover { color: #fff; text-decoration: underline; }
+  :focus-visible { outline-color: #fff; }
+</style>

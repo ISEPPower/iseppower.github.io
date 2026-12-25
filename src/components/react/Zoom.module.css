@@ -1,0 +1,12 @@
+.trigger { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.trigger img { width: 100%; }
+.backdrop { position: fixed; inset: 0; z-index: 70; background: #05080feb; transition: opacity .18s; }
+.popup { position: fixed; inset: 0; z-index: 71; display: grid; place-items: center; padding: 4.25rem clamp(.75rem, 3vw, 3rem) clamp(.75rem, 3vw, 2rem); transition: opacity .18s, scale .18s; pointer-events: none; }
+.popup[data-starting-style], .popup[data-ending-style], .backdrop[data-starting-style], .backdrop[data-ending-style] { opacity: 0; }
+.popup[data-starting-style], .popup[data-ending-style] { scale: .985; }
+.frame { max-width: 100%; max-height: 100%; overflow: auto; border-radius: 6px; background: #fff; pointer-events: auto; }
+.frame img { width: auto; height: auto; max-height: calc(100dvh - 7rem); }
+.close { position: absolute; top: .75rem; right: clamp(.75rem, 3vw, 3rem); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; background: #ffffff1f; color: #fff; cursor: pointer; pointer-events: auto; }
+.close:hover { background: #ffffff38; }
+.close:focus-visible { outline-color: #fff; }
+@media (max-width: 760px) { .frame img { max-width: none; width: auto; height: 62vh; max-height: none; } }

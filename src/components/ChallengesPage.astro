@@ -1,0 +1,17 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ChallengeEntries from './ChallengeEntries.astro';
+import { localizedPath, type Locale } from '../utils/i18n';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const pt = locale === 'pt';
+---
+<SiteLayout locale={locale} title={pt ? 'Desafios' : 'Challenges'} description={pt ? 'Os desafios de mestrado da ISEPower: Forecaster e Demand Response Advisor for Smart Grids.' : 'ISEPower’s master’s challenges: Forecaster and Demand Response Advisor for Smart Grids.'}>
+  <div class="container page-title"><h1>{pt ? 'Desafios' : 'Challenges'}</h1></div>
+  <div class="container entries"><ChallengeEntries locale={locale} heading="h2" /></div>
+  {/* Sections of Challenge 1 used to live on this page: send old links to its own page. */}
+  <script is:inline define:vars={{ advisor: localizedPath(locale, 'challenges/1/') }}>
+    if (['#overview', '#stages', '#resources', '#team-notes'].includes(location.hash)) location.replace(advisor + location.hash);
+  </script>
+</SiteLayout>
+<style>.entries { padding-bottom: var(--section); }</style>
