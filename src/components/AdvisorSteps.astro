@@ -1,0 +1,26 @@
+---
+import type { Locale } from '../utils/i18n';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const steps = locale === 'pt' ? [
+  ['Contexto', 'Consumo, produção solar, tarifa, janelas de cada equipamento e pedido da rede, a cada 15 minutos.'],
+  ['Avaliação', 'Catorze regras transformam esses números em conclusões, como «prazo atingido» ou «sol suficiente».'],
+  ['Decisão', 'Nove regras em três níveis de prioridade: primeiro os equipamentos, depois a rede, por fim a poupança.'],
+  ['Explicação', 'Cada decisão indica as regras que a justificam e porque é que a alternativa foi rejeitada.'],
+] : [
+  ['Context', 'Consumption, solar production, tariff, each appliance’s window and the grid’s request, every 15 minutes.'],
+  ['Assessment', 'Fourteen rules turn those numbers into findings, such as “deadline reached” or “enough sun”.'],
+  ['Decision', 'Nine rules in three priority levels: appliances first, then the grid, then savings.'],
+  ['Explanation', 'Every decision names the rules behind it and why the alternative was rejected.'],
+];
+---
+<ol>{steps.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
+<style>
+  ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem 2rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  li { position: relative; padding-top: 1.5rem; border-top: 2px solid var(--ink); counter-increment: step; }
+  h3::before { content: counter(step) '. '; }
+  h3 { margin-bottom: .6rem; }
+  p { margin: 0; }
+  @media (max-width: 960px) { ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { ol { grid-template-columns: minmax(0, 1fr); } }
+</style>

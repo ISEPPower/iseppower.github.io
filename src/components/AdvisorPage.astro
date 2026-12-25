@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import AdvisorSteps from './AdvisorSteps.astro';
+import PostList from './PostList.astro';
+import PostVideo from './PostVideo.astro';
+import ScreenTour from './ScreenTour.astro';
+import insights from '../assets/advisor/insights.webp';
+import simulation from '../assets/advisor/simulation.webp';
+import expert from '../assets/experts/joao-soares.jpg';
+import { PROJECT_TITLE } from '../consts';
+import { challenges } from '../data/challenges';
+import { advisorCopy } from '../data/project';
+import { getBlogPosts } from '../utils/blog';
+import { localizedPath, type Locale } from '../utils/i18n';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const pt = locale === 'pt';
+const url = (path: string) => localizedPath(locale, path);
+const challenge = challenges.find(item => item.number === 1)!;
+const copy = advisorCopy[locale];
+const reports = (await getBlogPosts()).filter(post => post.data.lang === locale && post.data.challenge === 1);
+const screens = pt ? [
+  { id: 'simulation', label: 'Simulação', image: simulation, text: 'Percorra até quatro dias de uma casa em passos de 15 minutos e veja que equipamento começa, qual espera e quanto do pedido da rede já foi cumprido.', alt: 'Página de simulação com o gráfico de potência de 48 horas' },
+  { id: 'insights', label: 'Resultados', image: insights, text: 'Compare os mesmos dias sem controlo, com as regras sem o pedido da rede e com o sistema completo.', alt: 'Página de resultados que compara três execuções dos mesmos dias' },
+] : [
+  { id: 'simulation', label: 'Simulation', image: simulation, text: 'Step through up to four days of one home in 15-minute steps and see which appliance starts, which one waits and how much of the grid’s request has been met.', alt: 'Simulation page with the 48-hour power chart' },
+  { id: 'insights', label: 'Insights', image: insights, text: 'Compare the same days with no control, with the rules but no grid request, and with the full advisor.', alt: 'Insights page comparing three runs of the same days' },
+];
+---
+<SiteLayout locale={locale} title={PROJECT_TITLE} description={challenge.summary[locale]} image={challenge.image}>
+  <div class="container page-title"><h1>{PROJECT_TITLE}</h1></div>
+  <div class="container"><PostVideo src="videos/week-6/final-demo.mp4" title={pt ? 'Demand Response Advisor: o filme final' : 'Demand Response Advisor: the final film'} /></div>
+  <section id="overview" class="section"><div class="container split">
+    <h2>{pt ? 'A questão' : 'The question'}</h2>
+    <div class="measure">
+      <p>{pt ? 'Como pode um sistema recomendar uma alteração do consumo de eletricidade e explicar essa decisão, respeitando as necessidades do utilizador?' : 'How can a system recommend a change in electricity use and explain that decision while respecting the user’s needs?'}</p>
+      <p>{pt ? 'A nossa resposta é uma base de conhecimento em dois níveis que funciona em Prolog e em Drools. A cada 15 minutos, decide se cada equipamento flexível começa já ou espera, segue o pedido de Demand Response da rede e explica cada decisão. Foi revista por um especialista em energia em duas sessões.' : 'Our answer is a two-level knowledge base that runs in Prolog and Drools. Every 15 minutes it decides whether each flexible appliance starts now or waits, follows the grid’s Demand Response request and explains each decision. An energy expert reviewed it in two sessions.'}</p>
+      <p>{copy.delivery}</p>
+    </div>
+  </div></section>
+  <section class="section flush"><div class="container">
+    <h2>{pt ? 'Como decide' : 'How it decides'}</h2>
+    <AdvisorSteps locale={locale} />
+    <p class="after"><a href={url('knowledge-engineering/')}>{pt ? 'Mais sobre a engenharia do conhecimento' : 'More on the knowledge engineering'}</a></p>
+  </div></section>
+  <section class="section flush"><div class="container">
+    <h2>{pt ? 'Por dentro da aplicação' : 'Inside the app'}</h2>
+    <ScreenTour locale={locale} name={challenge.name} screens={screens} />
+  </div></section>
+  <section id="stages" class="section flush"><div class="container split">
+    <h2>{pt ? 'O que fizemos' : 'What we did'}</h2>
+    <div>
+      <ol class="rows">{copy.stages.map(([title, text]) => <li><h3>{title}</h3><p>{text}</p></li>)}</ol>
+      <p class="after">{copy.next}</p>
+    </div>
+  </div></section>
+  <section id="team-notes" class="section expert"><div class="container">
+    <Image src={expert} width={560} alt="" />
+    <div class="measure">
+      <h2>João André Pinto Soares</h2>
+      <p>{pt ? 'Professor e investigador sénior no GECAD e nosso especialista no Desafio 1. Na semana 3, reviu a base de conhecimento e as regras de decisão; na semana 5, reviu o sistema instalado.' : 'Professor and Senior Researcher at GECAD, and our expert for Challenge 1. In week 3 he reviewed the knowledge base and decision rules; in week 5 he reviewed the deployed advisor.'}</p>
+      <a href={url('challenges/1/expert/')}>{pt ? 'Ler o perfil' : 'Read the profile'}</a>
+    </div>
+  </div></section>
+  <section id="resources" class="section"><div class="container split">
+    <h2>{pt ? 'Relatórios semanais' : 'Weekly reports'}</h2>
+    <PostList posts={reports} />
+  </div></section>
+</SiteLayout>
+<style>
+  h1 { max-width: 18ch; }
+  .flush { padding-top: 0; }
+  .after { margin: 1.75rem 0 0; }
+  .expert { background: var(--wash); }
+  .expert .container { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); align-items: center; gap: 2rem clamp(2rem, 5vw, 4.5rem); }
+  .expert :global(img) { width: 100%; border-radius: var(--radius); }
+  .expert h2 { margin-bottom: 1rem; }
+  @media (max-width: 620px) { .expert .container { grid-template-columns: minmax(0, 1fr); } .expert :global(img) { width: 180px; } }
+</style>

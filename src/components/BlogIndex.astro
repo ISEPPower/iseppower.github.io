@@ -1,21 +1,27 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import Hero from './Hero.astro';
-import PostCard from './PostCard.astro';
-import { blogText, blogIndexPath, categoryLabel, getBlogPosts, type BlogLocale } from '../utils/blog';
+import PostList from './PostList.astro';
+import { challengeLabel, challenges } from '../data/challenges';
+import { blogText, blogIndexPath, getBlogPosts, type BlogLocale } from '../utils/blog';
 interface Props { locale: BlogLocale; }
 const { locale } = Astro.props;
 const text = blogText[locale];
 const posts = (await getBlogPosts()).filter(post => post.data.lang === locale);
 const alternates = (['en', 'pt'] as const).map(language => ({ locale: language, href: blogIndexPath(language) }));
+// Newest challenge first; posts outside a challenge close the page.
+const groups = [
+  ...challenges.map(({ number, name }) => ({ title: `${challengeLabel(number, locale)}: ${name}`, posts: posts.filter(post => post.data.challenge === number) })),
+  { title: locale === 'pt' ? 'Outras publicações' : 'Other posts', posts: posts.filter(post => !post.data.challenge) },
+].filter(group => group.posts.length);
 ---
 <SiteLayout title={text.title} description={text.description} locale={locale} alternates={alternates}>
-  <Hero eyebrow={text.eyebrow} title={text.heading} description={text.description} />
-  <section class="container section">
-    <div class="section-title">
-      <h2>{text.updates}</h2><p>{text.introduction}</p>
-      <ul class="topic-list" aria-label={text.categories}>{[...new Set(posts.map(post => post.data.category))].map(category => <li>{categoryLabel(category, locale)}</li>)}</ul>
-    </div>
-    <div class="post-list">{posts.length ? posts.map(post => <PostCard post={post} />) : <p>{text.empty}</p>}</div>
-  </section>
+  <div class="container page-title"><h1>{text.title}</h1></div>
+  <div class="container groups">
+    {groups.map(group => <section><h2>{group.title}</h2><PostList posts={group.posts} summaries /></section>)}
+    {!posts.length && <p>{text.empty}</p>}
+  </div>
 </SiteLayout>
+<style>
+  .groups { display: grid; gap: var(--section); padding-bottom: var(--section); }
+  h2 { margin-bottom: 1.75rem; font-size: clamp(1.35rem, 2.2vw, 1.75rem); }
+</style>

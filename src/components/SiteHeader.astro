@@ -1,0 +1,37 @@
+---
+import { getImage } from 'astro:assets';
+import SiteNav from './react/SiteNav';
+import { GITHUB_URL } from '../consts';
+import { challengeLabel, challenges } from '../data/challenges';
+import { languageTag, localizedPath, type LanguageLink, type Locale } from '../utils/i18n';
+import { sitePath } from '../utils/paths';
+interface Props { locale: Locale; alternates: LanguageLink[]; overlay?: boolean; }
+const { locale, alternates, overlay = false } = Astro.props;
+const pt = locale === 'pt';
+const url = (path = '') => localizedPath(locale, path);
+const within = (path: string) => Astro.url.pathname.startsWith(url(path));
+const current = within('blog/') ? 'blog' : within('challenges/') || within('knowledge-engineering/') ? 'challenges' : within('team/') ? 'team' : null;
+const items = await Promise.all(challenges.map(async ({ number, path, name, image }) => ({
+  href: url(path), label: challengeLabel(number, locale), name, current: within(path),
+  image: (await getImage({ src: image, width: 528, format: 'webp' })).src,
+})));
+const other = alternates.find(link => link.locale !== locale);
+const language = other ? { href: other.href, tag: languageTag[other.locale], short: other.locale.toUpperCase(), label: other.locale === 'pt' ? 'Português' : 'English' } : null;
+---
+<header class:list={['site-header', { overlay }]}>
+  <div class="container">
+    <a class="brand" href={url()} aria-label={pt ? 'Página inicial do ISEPower' : 'ISEPower home'}><img src={sitePath(overlay ? 'brand/isepower-wordmark-reversed.svg' : 'brand/isepower-wordmark.svg')} alt="" width="958" height="144" /></a>
+    <SiteNav client:load current={current} challenges={items} language={language}
+      links={{ blog: url('blog/'), team: url('team/'), github: GITHUB_URL }}
+      labels={pt
+        ? { nav: 'Navegação principal', blog: 'Blog', challenges: 'Desafios', team: 'Equipa', menu: 'Menu', close: 'Fechar', github: 'ISEPower no GitHub' }
+        : { nav: 'Main navigation', blog: 'Blog', challenges: 'Challenges', team: 'Team', menu: 'Menu', close: 'Close', github: 'ISEPower on GitHub' }} />
+  </div>
+</header>
+<style>
+  .site-header { position: sticky; top: 0; z-index: 40; background: #fff; color: var(--ink); border-bottom: 1px solid var(--line); }
+  .site-header > .container { display: flex; align-items: center; height: var(--header); }
+  .brand img { width: 172px; height: auto; }
+  .overlay { position: absolute; inset: 0 0 auto; background: none; border: 0; color: #fff; }
+  @media (max-width: 480px) { .brand img { width: 148px; } }
+</style>

@@ -1,0 +1,143 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PostVideo from './PostVideo.astro';
+import ScreenTour from './ScreenTour.astro';
+import TeamStrip from './TeamStrip.astro';
+import VideoHero from './VideoHero.astro';
+import { FORECASTER_URL } from '../consts';
+import { challenges } from '../data/challenges';
+import poster from '../assets/film/forecaster-hero.jpg';
+import type { ImageMetadata } from 'astro';
+import type { Locale } from '../utils/i18n';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const pt = locale === 'pt';
+const challenge = challenges.find(item => item.number === 2)!;
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/forecaster/*.webp', { eager: true });
+const shot = (name: string) => shots[`../assets/forecaster/${name}-${locale}-light.webp`].default;
+
+const t = pt ? {
+  more: 'Saber mais', pause: 'Pausar o vídeo de fundo', play: 'Reproduzir o vídeo de fundo', open: 'Abrir o Forecaster',
+  about: 'O que faz',
+  aboutText: [
+    'Todas as noites, à meia-noite, o Forecaster prevê o dia seguinte de uma casa em passos de 15 minutos. Um escalonador usa depois essas previsões para escolher quando devem funcionar a máquina de lavar roupa, a máquina de secar, a máquina de lavar loiça e o termoacumulador, e quando deve carregar o carro.',
+    'A aplicação reproduz dados gravados como se chegassem em tempo real, para podermos comparar cada previsão com as leituras à medida que o dia avança.',
+  ],
+  forecasts: [
+    ['Consumo da casa', 'A eletricidade que não pode passar para outra hora, com um intervalo que deve conter oito em cada dez leituras.'],
+    ['Produção solar', 'O que os painéis do telhado vão produzir, a partir da previsão meteorológica publicada na véspera.'],
+    ['Carregamento do carro', 'A probabilidade de o carro carregar, com a hora de início, a duração e a energia mais prováveis.'],
+  ],
+  tour: 'Por dentro da aplicação', sample: 'Os ecrãs mostram dados inventados, não leituras da casa.',
+  film: 'O filme', filmTitle: 'O filme do Forecaster',
+  day: 'Um dia no Forecaster',
+  steps: [
+    ['12:00, na véspera', 'Chega a previsão meteorológica para o dia seguinte.'],
+    ['00:00', 'É feita a previsão: 96 valores para o consumo, 96 para a produção solar e a expectativa de carregamento do carro.'],
+    ['Logo a seguir', 'O escalonador distribui os equipamentos flexíveis em torno dessa previsão.'],
+    ['Durante o dia', 'Se a rede anunciar um evento, o plano é refeito. Os equipamentos que já começaram continuam a funcionar.'],
+    ['A cada 7 dias', 'Os modelos em uso são treinados de novo com os dados mais recentes.'],
+  ],
+  methods: 'Modelos e escalonadores',
+  methodRows: [
+    ['Referências', 'Persistência, sazonal ingénuo, média móvel'],
+    ['Modelos estatísticos', 'ETS, SARIMAX'],
+    ['Aprendizagem automática', 'Ridge, k-NN, SVR, Random Forest, XGBoost, LightGBM, LightGBM quantílico, MLP'],
+    ['Carregamento do carro', 'Taxa base e Random Forest'],
+    ['Escalonadores', 'AHP com TOPSIS, algoritmo genético, programação linear'],
+  ],
+  team: 'Quem o está a desenvolver', teamText: 'Beatriz Gonçalves e Rúben Barreto juntaram-se à equipa neste desafio.',
+} : {
+  more: 'Read more', pause: 'Pause background video', play: 'Play background video', open: 'Open Forecaster',
+  about: 'What it does',
+  aboutText: [
+    'Every midnight, Forecaster predicts the coming day for one house in 15-minute steps. A scheduler then uses those forecasts to choose when the washing machine, tumble dryer, dishwasher and water heater should run, and when the car should charge.',
+    'The app replays recorded data as if it were arriving live, so we can compare each forecast with the readings as the day goes on.',
+  ],
+  forecasts: [
+    ['Household load', 'The electricity that cannot move to another time, with a range that should hold eight out of ten readings.'],
+    ['Solar production', 'What the rooftop panels will generate, based on the weather forecast published the day before.'],
+    ['Car charging', 'The chance that the car will charge, with its likely start, duration and energy.'],
+  ],
+  tour: 'Inside the app', sample: 'The screens show made-up data, not readings from the house.',
+  film: 'The film', filmTitle: 'The Forecaster film',
+  day: 'A day in Forecaster',
+  steps: [
+    ['12:00, the day before', 'The weather forecast for the next day arrives.'],
+    ['00:00', 'The forecast is made: 96 values for load, 96 for solar production and the outlook for car charging.'],
+    ['Right after', 'The scheduler places the flexible appliances around that forecast.'],
+    ['During the day', 'If the grid announces an event, the plan is remade. Appliances that have already started keep running.'],
+    ['Every 7 days', 'The models in use are trained again with the newest data.'],
+  ],
+  methods: 'Models and schedulers',
+  methodRows: [
+    ['Baselines', 'Persistence, seasonal naive, rolling mean'],
+    ['Statistical models', 'ETS, SARIMAX'],
+    ['Machine learning', 'Ridge, k-NN, SVR, Random Forest, XGBoost, LightGBM, quantile LightGBM, MLP'],
+    ['Car charging', 'Base rate and Random Forest'],
+    ['Schedulers', 'AHP with TOPSIS, genetic algorithm, linear programming'],
+  ],
+  team: 'Who is building it', teamText: 'Beatriz Gonçalves and Rúben Barreto joined the team for this challenge.',
+};
+
+const screens = (pt ? [
+  ['live', 'Ao vivo', 'Acompanhe o dia de hoje à medida que acontece. As leituras são desenhadas sobre a previsão feita à meia-noite e o gráfico avança com o relógio.', 'Ecrã Ao vivo com gráficos do consumo e da produção solar face às previsões'],
+  ['schedule', 'Escalonamento', 'Veja quando funciona cada equipamento. O plano pondera o custo, a energia solar, o pico da rede, o desvio face à hora habitual e os pedidos da rede, com pesos escolhidos pela casa.', 'Ecrã Escalonamento com o plano do dia e o horário de cada equipamento'],
+  ['history', 'Histórico', 'Compare previsões passadas com o que realmente aconteceu, num período até 120 dias, e veja o erro de cada dia.', 'Ecrã Histórico com duas semanas de consumo medido e previsto'],
+  ['models', 'Modelos', 'Escolha que modelo faz cada previsão, altere as suas definições, volte a treiná-lo ou acompanhe vários lado a lado.', 'Ecrã Modelos com o painel de definições de um modelo aberto'],
+  ['analysis', 'Análise', 'Compare modelos e escalonadores em dias passados, descubra que entradas mais influenciam um modelo e otimize as suas definições.', 'Ecrã Análise com a comparação de três escalonadores'],
+] : [
+  ['live', 'Live', 'Follow today as it happens. The readings are drawn over the forecast made at midnight, and the chart moves with the clock.', 'Live screen with charts of household load and solar production against their forecasts'],
+  ['schedule', 'Schedule', 'See when each appliance will run. The plan weighs cost, solar use, grid peak, distance from the usual time and requests from the grid, with weights the household chooses.', 'Schedule screen with the plan for the day and the time slot of each appliance'],
+  ['history', 'History', 'Compare past forecasts with what really happened, over up to 120 days, and see the error of each day.', 'History screen with two weeks of measured and forecast load'],
+  ['models', 'Models', 'Choose which model makes each forecast, change its settings, retrain it, or follow several side by side.', 'Models screen with the settings panel of one model open'],
+  ['analysis', 'Analysis', 'Compare models and schedulers on past days, find out which inputs drive a model, and tune its settings.', 'Analysis screen comparing three schedulers'],
+]).map(([id, label, text, alt]) => ({ id, label, text, alt, image: shot(id) }));
+---
+<SiteLayout locale={locale} title={challenge.name} description={challenge.summary[locale]} image={challenge.image} overlayHeader>
+  <VideoHero title={challenge.name} text={challenge.summary[locale]} action={t.more} target="about" video="videos/challenge-2/forecaster-hero.mp4" poster={poster} pause={t.pause} play={t.play} />
+  <section id="about" class="section"><div class="container split">
+    <div class="about">
+      <h2>{t.about}</h2>
+      {t.aboutText.map(text => <p>{text}</p>)}
+      <a class="button" href={FORECASTER_URL}>{t.open}</a>
+    </div>
+    <dl class="rows">{t.forecasts.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+  </div></section>
+  <section class="section tour"><div class="container">
+    <h2>{t.tour}</h2>
+    <ScreenTour locale={locale} name={challenge.name} screens={screens} />
+    <p class="sample">{t.sample}</p>
+  </div></section>
+  <section class="section film"><div class="container">
+    <h2>{t.film}</h2>
+    <PostVideo src="videos/challenge-2/forecaster-1080p.mp4" smallSrc="videos/challenge-2/forecaster-1080p-light.mp4" title={t.filmTitle} />
+  </div></section>
+  <section class="section"><div class="container split">
+    <h2>{t.day}</h2>
+    <ol class="rows">{t.steps.map(([when, text]) => <li><h3>{when}</h3><p>{text}</p></li>)}</ol>
+  </div></section>
+  <section class="section methods"><div class="container split">
+    <h2>{t.methods}</h2>
+    <dl class="rows">{t.methodRows.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+  </div></section>
+  <section class="section team"><div class="container">
+    <h2>{t.team}</h2>
+    <TeamStrip locale={locale} challenge={2} />
+    <p>{t.teamText}</p>
+  </div></section>
+</SiteLayout>
+<style>
+  /* The page starts exactly one screen below the video. */
+  #about { scroll-margin-top: calc(-1 * (var(--header) + 1.5rem)); }
+  .about h2 { margin-bottom: 1.5rem; }
+  .about .button { margin-top: .9rem; }
+  .tour { padding-top: 0; }
+  .sample { margin: 1.5rem 0 0; color: var(--muted); font-size: .95rem; }
+  .film { background: var(--night); }
+  .film h2 { color: #fff; }
+  .film :focus-visible { outline-color: #fff; }
+  .methods { padding-top: 0; }
+  .team { background: var(--wash); }
+  .team p { margin: 2rem 0 0; }
+</style>

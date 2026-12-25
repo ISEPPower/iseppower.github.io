@@ -1,0 +1,24 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import TeamGrid, { type Person } from './react/TeamGrid';
+import { currentChallenge } from '../data/project';
+import type { TeamMember } from '../data/team';
+import type { Locale } from '../utils/i18n';
+import { initials, portrait, teamIn } from '../utils/portraits';
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const pt = locale === 'pt';
+const members = teamIn(locale);
+const people = (list: TeamMember[]): Promise<Person[]> => Promise.all(list.map(async member => ({
+  name: member.name, role: member.role, bio: member.bio, email: member.email, linkedin: member.linkedin, github: member.github,
+  initials: initials(member.name), photo: await portrait(member, 640),
+})));
+const current = await people(members.filter(member => member.challenges.includes(currentChallenge)));
+const former = await people(members.filter(member => !member.challenges.includes(currentChallenge)));
+const labels = pt ? { close: 'Fechar', email: 'Email' } : { close: 'Close', email: 'Email' };
+---
+<SiteLayout locale={locale} title={pt ? 'Equipa' : 'Team'} description={pt ? 'As pessoas da ISEPower, a Equipa 10 do Mestrado em Inteligência Artificial do ISEP.' : 'The people of ISEPower, Equipa 10 of the Master’s in Artificial Intelligence at ISEP.'}>
+  <div class="container page-title"><h1>{pt ? 'Equipa' : 'Team'}</h1></div>
+  <div class="container"><TeamGrid client:load people={current} labels={labels} /></div>
+  {former.length > 0 && <section class="section"><div class="container"><h2>{pt ? 'Antigos membros' : 'Former members'}</h2><TeamGrid client:visible people={former} labels={labels} /></div></section>}
+</SiteLayout>

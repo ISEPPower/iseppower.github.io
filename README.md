@@ -31,13 +31,13 @@ On Windows PowerShell, use `npm.cmd` if execution policy blocks `npm.ps1`.
 
 ## Structure and content
 
-- `src/pages/`: Home, Project, Knowledge Engineering, Blog and Team routes.
-- `src/content/blog/`: Markdown/MDX posts, rendered with the existing Astro collection architecture.
-- `src/content.config.ts`: frontmatter validation and supported categories.
-- `src/data/team.ts`: editable team members, roles, bios and optional profile links/images.
-- `src/components/`: shared navigation, cards, section headings, conceptual diagrams and progress status.
-- `src/layouts/`: shared page and blog layouts.
-- `src/styles/global.css`: design tokens and responsive layouts.
+- `src/pages/`: Home, Blog, Challenges, Team, Expert and Knowledge Engineering routes, in English and under `pt/` in Portuguese. Each route file only picks the language; the page itself is in `src/components/`.
+- `src/content/blog/`: Markdown/MDX posts, validated by `src/content.config.ts`.
+- `src/data/challenges.ts`: the published challenges, with their page, image and description. The home page, the menu, the footer and the blog groups all read it.
+- `src/data/team.ts` and `team-pt.ts`: team members. Square photos go in `src/assets/team/`.
+- `src/data/posters.ts`: the still shown before each video plays.
+- `src/components/react/`: the interactive parts (menu, screenshot tabs, image zoom, biographies), built with [Base UI](https://base-ui.com/) and CSS Modules. Everything else is static Astro.
+- `src/styles/global.css`: design tokens and shared elements.
 - `src/utils/paths.ts`: base-aware internal links.
 
 To publish an update, add a Markdown file under `src/content/blog/`:
@@ -55,25 +55,26 @@ translationKey: 'your-update'
 
 Replace the sample date with the actual publication date. Optional fields: `updatedDate`, `heroImage` and `heroVideo` (`{ src, title }`, an MP4 path relative to `public/`, shown at the top of the post). Inside MDX posts, `PostVideo` and `PostFigure` (in `src/components/`) embed further videos and full-size-linked diagrams from `public/`. Categories: Project Updates, Knowledge Acquisition, Knowledge Representation, Prototype, Research, Results. Use the same translationKey for the English and Portuguese versions. All collection entries are published at build time; there is no draft or scheduled-publication mechanism. Index, home and RSS sort by publication date.
 
-Add one object per confirmed person in `src/data/team.ts`. Use an array of paragraphs for `bio`. Optional fields are `email`, `linkedin`, `github` (full URLs), and `image` (a path relative to `public/`, such as `images/member.jpg`). Missing links do not render dead anchors. Add further members as their details become available.
+Add one object per confirmed person in `src/data/team.ts`. Use an array of paragraphs for `bio`. Optional fields are `email`, `linkedin`, `github` (full URLs) and `image` (a file name in `src/assets/team/`). Without a photo, the page shows initials.
 
-## Remaining content
+## Challenges
 
-The project is in week 5. The Demand Response Advisor (developed in a separate repository) is no longer linked from the site; its film, screenshots and reports remain. The Challenge 2 Forecaster is live at https://vs-gate.dei.isep.ipp.pt:10366/; the URL is `FORECASTER_URL` in `src/consts.ts`, linked from the header banner and the home page box (`LiveDemo.astro`). João André Pinto Soares, the Challenge 1 expert, reviewed the knowledge base in week 3 and the deployed advisor in week 5; the week 5 report summarises that second session. His bilingual profile is under `/challenges/1/expert/` and `/pt/challenges/1/expert/`, based on the biography supplied by the team. Confirm responsibilities, scope, scenarios and session outcomes before recording them as facts. Later stages are proposed and have no dates. The opening report retains its original publication date and status.
+- `/challenges/2/` is the Forecaster page (`ForecasterPage.astro`). It opens on a silent, dimmed copy of the film (`public/videos/challenge-2/forecaster-hero.mp4`) under a moving grid of dots (`VideoHero.astro`). The player further down uses the 47 MB file, or the 19 MB one on narrow screens. The film's 98 MB original is not in the repository.
+- The Forecaster screenshots in `src/assets/forecaster/` come from the app running on made-up data. The house dataset is confidential: never publish screenshots of the real one.
+- `/challenges/1/` is the Demand Response Advisor page (`AdvisorPage.astro`), with its expert at `/challenges/1/expert/` and the rules at `/knowledge-engineering/`.
+- The old `/project/` routes redirect to Challenge 1.
+- The Forecaster runs at `FORECASTER_URL` in `src/consts.ts`.
+- Set `challenge` in a post's frontmatter to group it under its challenge.
 
-## Weekly reporting and project documentation
+## Weekly reports
 
-The site groups work under `/challenges/` and `/pt/challenges/`. Challenge 1 contains Demand Response Advisor; Challenge 2 contains the Home Energy Forecaster; Challenges 3–4 are disabled placeholders with no invented topics or dates. The old `/project/` routes redirect to the challenge pages. The home page introduces ISEPower as the overall team blog. Set `challenge` in post frontmatter to associate each report with its challenge.
+- `docs/templates/` contains paired English and Portuguese weekly report and expert-session templates. Replace every placeholder before copying one into `src/content/blog/` and `src/content/blog/pt/`.
+- Reports support `week`, `authors` and `contributions` (objects with `name` and translated `task`). Keep translation keys paired and only record confirmed contributions; an empty list shows nothing.
+- Lists show the week on its own and drop the `Week 6:` prefix from the title.
 
-- `src/data/project.ts` holds the shared English/Portuguese current-week status, the latest report path (`latestReport`), per-stage status (`stageStatus`) and proposed stages.
-- `src/components/ProjectHub.astro` groups the project question, stages, available documents and contribution/session notes. Add deliverables only when real links exist, and label the file language and format.
-- `docs/templates/` contains paired English/Portuguese weekly report and expert-session templates. These files are outside the published content collection. Replace every placeholder before copying a template into `src/content/blog/` and `src/content/blog/pt/`.
-- Reports support `week`, `reportStatus` (`in-progress` or `complete`), `authors` and `contributions` (objects with `name` and translated `task`). Keep translation keys paired. Only record confirmed contributions; an empty list displays a short pending note.
-- The initial report stays at `/blog/project-kickoff/` and its Portuguese equivalent, preserving existing links. It contains a conceptual diagram and links to actual website outputs.
+## Design
 
-## Design and implementation
-
-Navy, blue, cyan and energy-green accents; locally hosted sans-serif fonts; restrained cards and generous spacing. All pages are statically generated. The home page adds a small inline script for the branded loading overlay. A native HTML details menu supports mobile navigation without client JavaScript. The diagrams describe a conceptual system and contain no fabricated measurements. Existing MDX, RSS and sitemap integrations are retained; no dependencies were added.
+ISEPower brand colours, one variable typeface (Mona Sans, hosted locally), plain sections separated by space and thin rules. Keep it free of badges, pill shapes, small headings above titles, taglines and decorative charts. Videos never load before they are needed, and the background film and the dots stay still when the visitor asks for reduced motion.
 
 ## GitHub Pages preparation
 

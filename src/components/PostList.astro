@@ -1,0 +1,30 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+import { blogPostPath, blogText, shortTitle } from '../utils/blog';
+interface Props { posts: CollectionEntry<'blog'>[]; summaries?: boolean; heading?: 'h2' | 'h3'; }
+const { posts, summaries = false, heading: Heading = 'h3' } = Astro.props;
+---
+<ol class:list={['posts', { summaries }]}>
+  {posts.map(post => <li>
+    <a href={blogPostPath(post)}>
+      <span class="what"><Heading>{shortTitle(post)}</Heading>{summaries && <p>{post.data.description}</p>}</span>
+      <span class="when">{post.data.week && <span>{blogText[post.data.lang].week} {post.data.week}</span>}<FormattedDate date={post.data.pubDate} locale={post.data.lang} /></span>
+    </a>
+  </li>)}
+</ol>
+<style>
+  .posts { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  li { border-bottom: 1px solid var(--line); }
+  a { display: block; padding: 1.25rem 0; color: inherit; text-decoration: none; }
+  .when { display: flex; gap: .9rem; margin-top: .35rem; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  .when > span { color: var(--ink); font-weight: 600; }
+  .what { display: block; }
+  h2, h3 { font-size: 1.2rem; line-height: 1.32; font-weight: 620; letter-spacing: -.01em; }
+  a:hover :is(h2, h3) { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  p { margin: .6rem 0 0; max-width: 40rem; }
+  .summaries a { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: .25rem 2rem; padding: 2rem 0; }
+  .summaries .when { flex-direction: column; order: -1; gap: 0; margin-top: 0; }
+  .summaries :is(h2, h3) { font-size: 1.5rem; line-height: 1.25; }
+  @media (max-width: 720px) { .summaries a { grid-template-columns: minmax(0, 1fr); } .summaries .when { flex-direction: row; order: 0; gap: .9rem; margin-top: .5rem; } }
+</style>

@@ -1,5 +1,4 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { SITE_TITLE } from '../consts';
 import { localizedPath } from './i18n';
 import type { LanguageLink } from './i18n';
 export { languageTag } from './i18n';
@@ -9,24 +8,16 @@ export type BlogLocale = 'en' | 'pt';
 
 export const blogText = {
   en: {
-    title: SITE_TITLE, eyebrow: 'Development Journal / Equipa 10',
-    heading: SITE_TITLE,
-    description: 'The ISEPower development journal across our master’s challenges. Active challenge: Challenge 1 - Demand Response Advisor.',
-    updates: 'Project updates',
-    introduction: 'Updates will follow the project from initial scope to knowledge engineering, prototyping and evaluation. Future results will be reported when evidence is available.',
-    categories: 'Published categories', read: 'Read the update',
-    back: 'All project updates', updated: 'Updated', language: 'Blog language',
-    empty: 'No posts have been published in English yet.',
+    title: 'Blog',
+    description: 'The ISEPower blog: weekly reports on the challenges we build in the Master’s in Artificial Intelligence at ISEP.',
+    all: 'All posts', updated: 'Updated', by: 'By', week: 'Week', contents: 'On this page', contributions: 'Who did what',
+    previous: 'Previous', next: 'Next', empty: 'No posts have been published in English yet.',
   },
   pt: {
-    title: SITE_TITLE, eyebrow: 'Diário de Desenvolvimento / Equipa 10',
-    heading: SITE_TITLE,
-    description: 'O diário de desenvolvimento da ISEPower ao longo dos desafios do mestrado. Desafio ativo: Desafio 1 - Demand Response Advisor.',
-    updates: 'Atualizações do projeto',
-    introduction: 'As publicações acompanharão o projeto desde a definição do âmbito até à engenharia do conhecimento, prototipagem e avaliação. Os resultados serão apresentados quando houver evidências disponíveis.',
-    categories: 'Categorias publicadas', read: 'Ler a publicação',
-    back: 'Todas as atualizações', updated: 'Atualizado em', language: 'Idioma do blog',
-    empty: 'Ainda não existem publicações em português.',
+    title: 'Blog',
+    description: 'O blog da ISEPower: relatórios semanais sobre os desafios que desenvolvemos no Mestrado em Inteligência Artificial do ISEP.',
+    all: 'Todas as publicações', updated: 'Atualizado em', by: 'Por', week: 'Semana', contents: 'Nesta página', contributions: 'Quem fez o quê',
+    previous: 'Anterior', next: 'Seguinte', empty: 'Ainda não existem publicações em português.',
   },
 } as const;
 
@@ -51,6 +42,12 @@ export function postSlug(post: CollectionEntry<'blog'>): string {
 
 export function blogPostPath(post: CollectionEntry<'blog'>): string {
   return blogIndexPath(post.data.lang) + postSlug(post) + '/';
+}
+
+/** The title without its "Week 6:" prefix, for lists that already show the week. */
+export function shortTitle(post: CollectionEntry<'blog'>): string {
+  const title = post.data.title.replace(/^(Week|Semana)\s+\d+\s*:\s*/i, '');
+  return title.charAt(0).toUpperCase() + title.slice(1);
 }
 
 /** Fail early on ambiguous translation pairs instead of linking to the wrong article. */

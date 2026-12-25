@@ -6,7 +6,7 @@ export interface TeamMember {
   linkedin?: string;
   github?: string;
   sources?: { label: string; url: string }[];
-  /** A site-relative public image path, for example images/member.jpg. */
+  /** File name of a square photo in src/assets/team/. */
   image?: string;
   /** The challenges this person took part in. Members of the current challenge appear first on the team page. */
   challenges: number[];
@@ -21,7 +21,7 @@ export const team: TeamMember[] = [{
   ],
   linkedin: 'https://www.linkedin.com/in/beatriz-pgoncalves/',
   email: '1200571@ISEP.IPP.PT',
-  image: 'images/team/beatriz-goncalves.png',
+  image: 'beatriz-goncalves.png',
   challenges: [2],
 }, {
   name: 'Bernardo Cardoso',
@@ -34,7 +34,7 @@ export const team: TeamMember[] = [{
   linkedin: 'https://www.linkedin.com/in/bernardo-granja-cardoso/',
   email: '1231090@ISEP.IPP.PT',
   challenges: [1, 2],
-  image: 'images/team/bernardo-cardoso.jpg',
+  image: 'bernardo-cardoso.jpg',
 }, {
   name: 'Francisco Lousada',
   role: 'Researcher · SoftCPS',
@@ -46,7 +46,7 @@ export const team: TeamMember[] = [{
   linkedin: 'https://www.linkedin.com/in/francisco-lousada/',
   email: '1231092@ISEP.IPP.PT',
   challenges: [1, 2],
-  image: 'images/team/francisco-lousada.png',
+  image: 'francisco-lousada.png',
 }, {
   name: 'Laura Branco Múrias',
   role: 'Contracted Researcher · ISEP',
@@ -59,7 +59,7 @@ export const team: TeamMember[] = [{
   email: '1220717@ISEP.IPP.PT',
   challenges: [1, 2],
   linkedin: 'https://www.linkedin.com/in/laura-m%C3%BArias/',
-  image: 'images/team/laura-branco-murias.jpg',
+  image: 'laura-branco-murias.jpg',
 }, {
   name: 'Rúben Barreto',
   role: 'PhD Student & Researcher · GECAD',
@@ -86,7 +86,7 @@ export const team: TeamMember[] = [{
   linkedin: 'https://www.linkedin.com/in/sepehrshojaee/',
   email: '1260448@ISEP.IPP.PT',
   challenges: [1, 2],
-  image: 'images/team/sepehr-shojaee.png',
+  image: 'sepehr-shojaee.png',
 }, {
   name: 'Sofia Moreira Cardoso',
   role: 'Contracted Researcher · GECAD',
@@ -96,7 +96,7 @@ export const team: TeamMember[] = [{
   email: '1221174@ISEP.IPP.PT',
   challenges: [1, 2],
   linkedin: 'https://www.linkedin.com/in/sofia-cardoso-b7354432b/',
-  image: 'images/team/sofia-cardoso.png',
+  image: 'sofia-cardoso.png',
 }, {
   name: 'Vitor Gonçalo Jesus',
   role: 'Student & Grant Researcher · GECAD',
@@ -107,5 +107,5 @@ export const team: TeamMember[] = [{
   email: '1220822@ISEP.IPP.PT',
   challenges: [1],
   linkedin: 'https://pt.linkedin.com/in/gon%C3%A7alo-jesus-4865402b5',
-  image: 'images/team/goncalo-jesus.jpg',
+  image: 'goncalo-jesus.jpg',
 }];
